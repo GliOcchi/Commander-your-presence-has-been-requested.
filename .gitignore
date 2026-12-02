@@ -1,0 +1,10 @@
+/Build/
+*.asi
+*.dll
+*.exe
+*.lib
+*.obj
+*.log
+*.pcc
+*.pcsav
+*.7z
