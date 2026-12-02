@@ -7,7 +7,8 @@ A Mass Effect 1 Legendary Edition mod that shows a small HUD notice when a crew 
 ## How to use it
 
 - **F10** lists crew members with pending conversations while the gameplay HUD is visible.
-- **F11** opens the settings menu. Choose the Commander page to toggle automatic alerts, change the list shortcut, or enable character name colors.
+- **F11** opens the clickable in-game settings menu. Choose Commander in the sidebar to toggle automatic alerts, change the list shortcut, or enable character name colors.
+- Open **Menu settings** in the sidebar and click **Change key** to change the shared menu shortcut.
 - Automatic alerts show the crew member's name and leave the conversation topic for you to discover.
 
 ## Installation

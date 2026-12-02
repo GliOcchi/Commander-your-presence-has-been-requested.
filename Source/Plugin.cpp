@@ -663,7 +663,7 @@ extern "C" __declspec(dllexport) int AssortedAsiMenuSaveV1(
     return 1;
 }
 
-SPI_PLUGINSIDE_SUPPORT(L"Commander, your presence has been requested.", L"Normandy Dialogue Alerts project", L"1.0.2",
+SPI_PLUGINSIDE_SUPPORT(L"Commander, your presence has been requested.", L"Normandy Dialogue Alerts project", L"1.0.8",
     SPI_GAME_LE1, SPI_VERSION_ANY)
 SPI_PLUGINSIDE_POSTLOAD
 SPI_PLUGINSIDE_SEQATTACH
