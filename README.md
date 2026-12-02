@@ -20,3 +20,14 @@ Install the ME3Tweaks Bink ASI Loader for LE1. With the game closed, copy `Comma
 - [LExSDKv2](https://github.com/llamathings/LExSDKv2), [ME3Tweaks](https://me3tweaks.com/) and [ConvoSniffer](https://github.com/ME3Tweaks/LExASIs/tree/main/ConvoSniffer) for the SDK, loader and conversation reference.
 - Ambient Dialogue Tweaks for the shared name colors and native text formatting reference.
 - [Universal Dynamic Stats](https://github.com/GliOcchi/UniversalDynamicStats) for the LE1 integration reference and shared F11 menu source.
+
+## Copyright
+
+Copyright © 2026 GliOcchi. All rights reserved.
+
+The source code is publicly available for reference. Except as permitted by applicable
+law or GitHub's Terms of Service, obtain prior written permission from GliOcchi before
+reposting or redistributing this project's original source code or binaries, or
+publishing modified versions.
+
+Third-party components remain subject to their respective licenses.
