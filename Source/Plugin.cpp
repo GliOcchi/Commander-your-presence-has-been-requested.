@@ -1,3 +1,4 @@
+#include "CommanderRussian.hpp"
 #include "SDK.hpp"
 #include "Hud.hpp"
 #include "NameColors.hpp"
@@ -60,7 +61,6 @@ void findLogPath() {
     }
 }
 
-// The HUD addresses below belong to the tested Steam executable.
 bool supportedExecutable() {
     constexpr std::array<unsigned char, 32> expected{0x13, 0xbe, 0x26, 0xec, 0xc2, 0x92, 0xeb, 0x62,
         0xb9, 0xf3, 0xcb, 0xee, 0x7e, 0xdb, 0x27, 0x43, 0xf1, 0xe6, 0x4e, 0xfe, 0x88, 0xae,
@@ -118,7 +118,6 @@ struct LocationReading {
     normandy::Location location{};
 };
 
-// The Normandy can be a streamed section inside a planet's map.
 LocationReading readLocation(const ABioWorldInfo& world, const APawn* pawn) {
     LocationReading reading{levelPackage(&world), levelPackage(pawn ? pawn->Base : nullptr)};
     bool touchingShip = false, touchingOther = false;
@@ -221,7 +220,7 @@ static_assert(templates.size() == normandy::PhraseOrder::phraseCount);
 std::wstring formatNotice(normandy::Person person) {
     static std::mt19937 generator(static_cast<unsigned>(GetTickCount64()));
     wchar_t line[112]{};
-    swprintf_s(line, templates[phraseOrder.next(generator)], normandy::names[person]);
+    swprintf_s(line, commander_loc::text(templates[phraseOrder.next(generator)]), normandy::displayName(person));
     return line;
 }
 
@@ -271,13 +270,12 @@ Shortcut queryKey;
 std::atomic_bool bindRequested{};
 normandy::Time bindUntil{}, keysReleasedAt{};
 
-// The settings action closes the menu before the HUD captures a key.
 bool handleKeyBinding(normandy::Time now, bool focused) {
     constexpr auto capturePeriod = 15000;
     if (focused && bindRequested.exchange(false, std::memory_order_acq_rel)) {
         bindUntil = now + capturePeriod;
         keysReleasedAt = 0;
-        alerts.push(L"Press a key for the conversation list. Esc cancels.", normandy::ToastStack::query,
+        alerts.push(commander_loc::text(L"Press a key for the conversation list. Esc cancels."), normandy::ToastStack::query,
             now, 1, capturePeriod);
         return true;
     }
@@ -315,19 +313,18 @@ bool handleKeyBinding(normandy::Time now, bool focused) {
     if (!selected) return true;
     bindUntil = 0;
     if (selected == VK_ESCAPE) {
-        alerts.push(L"Conversation list key unchanged.", normandy::ToastStack::query, now);
+        alerts.push(commander_loc::text(L"Conversation list key unchanged."), normandy::ToastStack::query, now);
     } else if (alertSettings.saveQueryKey(selected)) {
         queryKey = {selected, true};
         wchar_t name[32]{};
         normandy::queryKeyName(selected, name);
-        alerts.push(std::wstring(L"Conversation list key: ") + name, normandy::ToastStack::query, now);
+        alerts.push(asi_locale::with(commander_loc::text(L"Conversation list key: {key}"), L"{key}", name), normandy::ToastStack::query, now);
     } else {
-        alerts.push(L"Could not save the conversation list key.", normandy::ToastStack::query, now);
+        alerts.push(commander_loc::text(L"Could not save the conversation list key."), normandy::ToastStack::query, now);
     }
     return true;
 }
 
-// Dialogue gates use either a plot flag or a native plot conditional.
 bool readGate(ABioWorldInfo& world, const normandy::Gate& gate) {
     if (gate.conditional) {
         ABioWorldInfo_execCheckConditional_Parms params;
@@ -580,7 +577,7 @@ void onHud(ABioHUD& hud) {
         } else {
             const bool outside = reading.location == normandy::Location::Away;
             log(outside ? "Conversation query: outside the Normandy." : "Conversation query: location or campaign state unavailable.");
-            alerts.push(outside ? L"Board the Normandy to check for conversations." : L"Normandy conversation status is unavailable.",
+            alerts.push(outside ? commander_loc::text(L"Board the Normandy to check for conversations.") : commander_loc::text(L"Normandy conversation status is unavailable."),
                 normandy::ToastStack::query, now);
         }
     }
@@ -631,12 +628,12 @@ extern "C" __declspec(dllexport) int AssortedAsiMenuDescribeV1(asi_menu::Provide
     result->values = (alertSettings.automatic() ? 1u : 0u) | (alertSettings.colorNames() ? 2u : 0u);
     result->priority = 100;
     wcscpy_s(result->id, L"normandy-dialogue-alerts");
-    wcscpy_s(result->title, L"Commander, your presence has been requested.");
-    wcscpy_s(result->labels[0], L"Show automatic dialogue alerts");
-    wcscpy_s(result->labels[1], L"Color character names");
+    wcscpy_s(result->title, commander_loc::text(L"Commander, your presence has been requested."));
+    wcscpy_s(result->labels[0], commander_loc::text(L"Show automatic dialogue alerts"));
+    wcscpy_s(result->labels[1], commander_loc::text(L"Color character names"));
     wchar_t key[32]{};
     normandy::queryKeyName(alertSettings.queryKey(), key);
-    swprintf_s(result->labels[2], L"Change list key (%ls)", key);
+    swprintf_s(result->labels[2], commander_loc::text(L"Change list key (%ls)"), key);
     return 1;
 }
 
@@ -645,13 +642,13 @@ extern "C" __declspec(dllexport) unsigned AssortedAsiMenuActionsV1() noexcept {
 }
 
 extern "C" __declspec(dllexport) const wchar_t* AssortedAsiMenuDescribeOptionV1(uint32_t index) noexcept {
-    if (index == asi_menu::providerDescription) return L"Configure alerts for new crew conversations on the Normandy.";
+    if (index == asi_menu::providerDescription) return commander_loc::text(L"Configure alerts for new crew conversations on the Normandy.");
     constexpr const wchar_t* descriptions[]{
         L"Show an alert when new crew dialogue is available aboard the Normandy.",
         L"Use character colors for the names in Normandy alerts.",
         L"Choose the key that lists crew with unheard dialogue aboard the Normandy."
     };
-    return index < std::size(descriptions) ? descriptions[index] : nullptr;
+    return index < std::size(descriptions) ? commander_loc::text(descriptions[index]) : nullptr;
 }
 
 extern "C" __declspec(dllexport) int AssortedAsiMenuSaveV1(
@@ -663,7 +660,7 @@ extern "C" __declspec(dllexport) int AssortedAsiMenuSaveV1(
     return 1;
 }
 
-SPI_PLUGINSIDE_SUPPORT(L"Commander, your presence has been requested.", L"Normandy Dialogue Alerts project", L"1.0.8",
+SPI_PLUGINSIDE_SUPPORT(L"Commander, your presence has been requested.", L"Normandy Dialogue Alerts project", L"1.0.15",
     SPI_GAME_LE1, SPI_VERSION_ANY)
 SPI_PLUGINSIDE_POSTLOAD
 SPI_PLUGINSIDE_SEQATTACH
@@ -671,7 +668,7 @@ SPI_PLUGINSIDE_SEQATTACH
 SPI_IMPLEMENT_ATTACH {
     if (!InterfacePtr || installed) return false;
     findLogPath();
-    log("Commander, your presence has been requested. 1.0.1", true);
+    log("Commander, your presence has been requested.", true);
     SPIGameVersion game{};
     const auto status = InterfacePtr->GetHostGame(&game);
     if (!overlap::acceptsLe1SpiHost(status, game)) {

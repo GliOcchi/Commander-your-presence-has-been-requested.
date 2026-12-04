@@ -63,7 +63,6 @@ struct Toast {
     }
 };
 
-// Restack older notices when a new one slides in.
 class ToastStack {
 public:
     static constexpr std::size_t capacity = 12;

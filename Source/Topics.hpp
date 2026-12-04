@@ -1,4 +1,5 @@
 #pragma once
+#include "CommanderRussian.hpp"
 
 #include <array>
 #include <cstdint>
@@ -12,6 +13,8 @@ constexpr std::array names{L"Garrus", L"Wrex", L"Tali", L"Liara", L"Ashley", L"K
     L"Joker", L"Chakwas", L"Pressly", L"Adams", L"Kirrahe", L"Rentola", L"Requisitions Officer", L"Ian Ferguson"};
 constexpr std::array codes{"Garrus", "Wrex", "Tali", "Liara", "Ashley", "Kaidan",
     "Joker", "Chakwas", "Pressly", "Adams", "Kirrahe", "Rentola", "Requisitions Officer", "Ian Ferguson"};
+
+inline const wchar_t* displayName(std::size_t person) { return commander_loc::text(names[person]); }
 
 struct Gate { int id; int argument; bool conditional; };
 constexpr Gate f(int id, int argument = -1) { return {id, argument, true}; }
@@ -40,11 +43,11 @@ inline QueryLines describePending(const Result& result) {
         if (!result.pending[i]) continue;
         auto& line = lines[count / namesPerLine];
         if (!line.empty()) line += L", ";
-        else if (!count) line = L"Ready to talk: ";
-        line += names[i];
+        else if (!count) line = asi_locale::with(commander_loc::text(L"Ready to talk: {names}"), L"{names}", L"");
+        line += displayName(i);
         ++count;
     }
-    if (!count) lines[0] = L"No pending conversations on the Normandy.";
+    if (!count) lines[0] = commander_loc::text(L"No pending conversations on the Normandy.");
     return lines;
 }
 
@@ -59,7 +62,6 @@ struct WheelNode {
 
 #include "WheelData.inc"
 
-// Follow the game's branch order and skip replies whose gates are closed.
 template<class Read>
 void readWheel(Result& result, Person person, bool patched, const Read& read) {
     const auto* nodes = wheelNodes + wheelRoots[person][patched];

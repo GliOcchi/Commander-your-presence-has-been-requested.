@@ -43,11 +43,11 @@ try {
     if ($LASTEXITCODE) { throw 'Compilation failed.' }
     & link /nologo /dll /out:CommanderYourPresenceHasBeenRequested.asi Plugin.obj SDK.obj Hud.obj $menuLibrary bcrypt.lib user32.lib gdi32.lib d3d11.lib dxgi.lib
     if ($LASTEXITCODE) { throw 'Link failed.' }
-    & cl /nologo /std:c++20 /EHsc /MT /W4 "$PSScriptRoot/Tests/State.cpp" /Fe:StateTests.exe
+    & cl /nologo /std:c++20 /EHsc /MT /W4 /utf-8 /DNOMINMAX "/I$menuSdk" "$PSScriptRoot/Tests/State.cpp" /Fe:StateTests.exe
     if ($LASTEXITCODE) { throw 'Test compilation failed.' }
     & ./StateTests.exe
     if ($LASTEXITCODE) { throw 'Campaign state replay failed.' }
-    & cl /nologo /std:c++20 /EHsc /MT /W4 "$PSScriptRoot/Tests/Settings.cpp" /Fe:SettingsTests.exe
+    & cl /nologo /std:c++20 /EHsc /MT /W4 /utf-8 /DNOMINMAX "/I$menuSdk" "$PSScriptRoot/Tests/Settings.cpp" /Fe:SettingsTests.exe
     if ($LASTEXITCODE) { throw 'Settings test compilation failed.' }
     & ./SettingsTests.exe
     if ($LASTEXITCODE) { throw 'Settings tests failed.' }

@@ -17,7 +17,6 @@ inline unsigned nameColor(Person person) {
     return overlap::speakerColor(roles[person]);
 }
 
-// Emit names and surrounding text as separate color ranges.
 template<class Emit>
 void coloredParts(std::wstring_view text, bool enabled, Emit emit) {
     std::size_t offset = 0;
@@ -26,13 +25,13 @@ void coloredParts(std::wstring_view text, bool enabled, Emit emit) {
         int person = -1;
         if (enabled) {
             for (int i = 0; i < PersonCount; ++i) {
-                const auto position = text.find(names[i], offset);
+                const auto position = text.find(displayName(i), offset);
                 if (position < next) { next = position; person = i; }
             }
         }
         if (next > offset) emit(text.substr(offset, next - offset), nativeCyan);
         if (person < 0) break;
-        const std::wstring_view name = names[person];
+        const std::wstring_view name = displayName(person);
         emit(name, nameColor(static_cast<Person>(person)));
         offset = next + name.size();
     }

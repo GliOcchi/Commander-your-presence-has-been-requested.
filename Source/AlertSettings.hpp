@@ -1,4 +1,6 @@
 #pragma once
+#include "CommanderRussian.hpp"
+#include "../Dependencies/AmbientDialogue/DialogueProfile.hpp"
 
 #include <windows.h>
 #include <atomic>
@@ -26,7 +28,7 @@ inline void queryKeyName(unsigned key, wchar_t (&label)[32]) noexcept {
         const auto code = MapVirtualKeyW(key, MAPVK_VK_TO_VSC_EX);
         const auto nameCode = static_cast<LONG>(((code & 0xffu) << 16) | ((code & 0xff00u) ? (1u << 24) : 0u));
         if (!GetKeyNameTextW(nameCode, label, ARRAYSIZE(label))) {
-            swprintf_s(label, L"Key %u", key);
+            swprintf_s(label, commander_loc::text(L"Key %u"), key);
         }
     }
 }
@@ -43,9 +45,9 @@ public:
                 std::wmemcpy(path_ + prefix, iniName, ARRAYSIZE(iniName));
             }
         }
-        const bool enabled = !*path_ || GetPrivateProfileIntW(section_, key_, 1, path_) != 0;
+        const bool enabled = !*path_ || dialogue_profile::readBool(section_, key_, true, path_);
         automatic_.store(enabled, std::memory_order_relaxed);
-        colors_.store(*path_ && GetPrivateProfileIntW(section_, L"ColorNames", 0, path_) != 0);
+        colors_.store(*path_ && dialogue_profile::readBool(section_, L"ColorNames", false, path_));
         wchar_t binding[16]{};
         if (*path_) GetPrivateProfileStringW(section_, queryKey_, L"", binding, ARRAYSIZE(binding), path_);
         wchar_t* end{};

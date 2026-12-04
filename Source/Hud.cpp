@@ -40,7 +40,6 @@ const auto& paths() {
 
 } // namespace
 
-// A working font gives these two probe strings different widths.
 bool detail::hasReadableFont(float narrowWidth, float wideWidth) {
     return std::isfinite(narrowWidth) && std::isfinite(wideWidth) && narrowWidth > 2.0f && wideWidth > narrowWidth * 1.3f;
 }
@@ -130,7 +129,6 @@ UGFxValue* ScaleformHud::object(UBioSFHandler_HUD& handler, const wchar_t* path)
     return value && named(value->Class, "GFxValue") ? value : nullptr;
 }
 
-// Duplicate the interaction field to retain the HUD's font and outline.
 bool ScaleformHud::create(UBioSFHandler_HUD& handler, UBioSFPanel& panel, std::size_t needed) {
     if (!(getObject && invoke && setFloat && setBool && setString && setText && getFloat && valueClass) && !resolve())
         return false;

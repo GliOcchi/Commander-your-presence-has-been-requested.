@@ -18,7 +18,6 @@ constexpr DWORD releaseMovieValueRva = 0xdb81e0;
 constexpr unsigned gfxManaged = 0x40;
 constexpr unsigned gfxObject = 6;
 constexpr unsigned gfxNumber = 3;
-// Check the expected function entries before calling the movie directly.
 inline bool nativeFormatReady() {
     static const bool ready = [] {
         constexpr std::array entries{

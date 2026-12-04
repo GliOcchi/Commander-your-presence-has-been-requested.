@@ -272,5 +272,14 @@ int main() {
     stack.push(L"updated query", ToastStack::query, 10100);
     expect(stack.entries().size() == 1 && stack.entries()[0].text == L"updated query", "the query updates the existing list");
 
+    for (int key = 0; key < 24; ++key) {
+        stack.push(L"queued alert", key, 10200);
+        expect(stack.entries().size() <= ToastStack::capacity, "rapid alerts respect the stack capacity");
+    }
+    expect(stack.entries().size() == ToastStack::capacity && stack.entries().front().key == 23 &&
+        stack.entries().back().key == 12, "a full stack retains the most recent notices");
+    stack.advance(10200 + Toast::fadeIn + Toast::hold + Toast::fadeOut);
+    expect(stack.entries().empty(), "a full stack can expire in one render update after a pause");
+
     std::puts("PASS: campaign replay, manual status text, phrase spacing, slide, stacking, and fades");
 }

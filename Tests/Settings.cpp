@@ -50,6 +50,14 @@ int main() {
     assert(WritePrivateProfileStringW(L"Alerts", L"QueryKey", L"121x", ini));
     reloaded.load(plugin);
     assert(reloaded.queryKey() == VK_F10);
+    assert(WritePrivateProfileStringW(L"Alerts", L"Automatic", L"False", ini));
+    assert(WritePrivateProfileStringW(L"Alerts", L"ColorNames", L"TRUE", ini));
+    reloaded.load(plugin);
+    assert(!reloaded.automatic() && reloaded.colorNames());
+    assert(WritePrivateProfileStringW(L"Alerts", L"Automatic", L"broken", ini));
+    assert(WritePrivateProfileStringW(L"Alerts", L"ColorNames", L"1partial", ini));
+    reloaded.load(plugin);
+    assert(reloaded.automatic() && !reloaded.colorNames());
     assert(DeleteFileW(ini));
     assert(CreateDirectoryW(ini, nullptr));
     assert(!reloaded.saveAutomatic(false));
@@ -60,3 +68,4 @@ int main() {
     assert(RemoveDirectoryW(ini));
     assert(RemoveDirectoryW(directory));
 }
+

@@ -3,7 +3,7 @@
 Use Windows x64, Visual Studio or Build Tools with the x64 C++ toolset, PowerShell, and the Windows SDK with `fxc.exe`.
 
 1. Check out [LExSDKv2](https://github.com/llamathings/LExSDKv2) separately. Point `-Sdk` at the directory containing `Src` and `External`.
-2. Check out [Universal Dynamic Stats at commit b9b1d09](https://github.com/GliOcchi/UniversalDynamicStats/tree/b9b1d09113e20c26138ff5221e2366814d99ba7a) for the shared F11 menu. Point `-MenuSource` at the root of that checkout.
+2. Check out [Universal Dynamic Stats 1.5.25](https://github.com/GliOcchi/UniversalDynamicStats/tree/acfa19425df82ef950d681d7d52bda6062f2a93b) for the shared F11 menu. Point `-MenuSource` at the root of that checkout.
 3. Run the build from this repository.
 
 ```powershell
