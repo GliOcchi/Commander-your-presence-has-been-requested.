@@ -16,17 +16,19 @@ bool named(const UObject* object, const char* name) {
 }
 
 template<class Value>
-void borrow(Value& destination, const Value& original) {
+void borrowProcessEventArgument(Value& destination, const Value& original) {
+    // The SDK's event parameter fields borrow the storage until ProcessEvent returns.
+    // Assigning the wrapper could transfer ownership of the strings or array.
     std::memcpy(&destination, &original, sizeof(Value));
 }
 
-struct Paths {
+struct NormandyAlertClipPaths {
     std::wstring name, clip, field, y, alpha, width;
 };
 
-const auto& paths() {
+const auto& normandyAlertClipPaths() {
     static const auto values = [] {
-        std::array<Paths, ToastStack::capacity> result;
+        std::array<NormandyAlertClipPaths, ToastStack::capacity> result;
         for (std::size_t i = 0; i < result.size(); ++i) {
             const auto name = L"normandyAlertLabel_" + std::to_wstring(i);
             const auto clip = L"_root." + name;
@@ -82,7 +84,7 @@ bool ScaleformHud::resolve() {
 void ScaleformHud::number(UBioSFPanel& panel, const std::wstring& path, float value) {
     const FString name(path.c_str());
     UBioSFPanel_execSetVariableFloat_Parms params;
-    borrow(params.sPath, name);
+    borrowProcessEventArgument(params.sPath, name);
     params.fVar = value;
     panel.ProcessEvent(setFloat, &params);
 }
@@ -90,7 +92,7 @@ void ScaleformHud::number(UBioSFPanel& panel, const std::wstring& path, float va
 void ScaleformHud::boolean(UBioSFPanel& panel, const std::wstring& path, bool value) {
     const FString name(path.c_str());
     UBioSFPanel_execSetVariableBool_Parms params;
-    borrow(params.sPath, name);
+    borrowProcessEventArgument(params.sPath, name);
     params.bVar = value;
     panel.ProcessEvent(setBool, &params);
 }
@@ -98,23 +100,23 @@ void ScaleformHud::boolean(UBioSFPanel& panel, const std::wstring& path, bool va
 void ScaleformHud::string(UBioSFPanel& panel, const std::wstring& path, const wchar_t* value) {
     const FString destination(path.c_str()), content(value);
     UBioSFPanel_execSetVariableString_Parms params;
-    borrow(params.sPath, destination);
-    borrow(params.sVar, content);
+    borrowProcessEventArgument(params.sPath, destination);
+    borrowProcessEventArgument(params.sVar, content);
     panel.ProcessEvent(setString, &params);
 }
 
 void ScaleformHud::text(UBioSFPanel& panel, const std::wstring& path, const wchar_t* value) {
     const FString destination(path.c_str()), content(value);
     UBioSFPanel_execSetTextFieldText_Parms params;
-    borrow(params.sPath, destination);
-    borrow(params.sText, content);
+    borrowProcessEventArgument(params.sPath, destination);
+    borrowProcessEventArgument(params.sText, content);
     panel.ProcessEvent(setText, &params);
 }
 
 float ScaleformHud::measure(UBioSFPanel& panel, const std::wstring& path) {
     const FString destination(path.c_str());
     UBioSFPanel_execGetVariableFloat_Parms params;
-    borrow(params.sPath, destination);
+    borrowProcessEventArgument(params.sPath, destination);
     panel.ProcessEvent(getFloat, &params);
     return params.ReturnValue;
 }
@@ -122,7 +124,7 @@ float ScaleformHud::measure(UBioSFPanel& panel, const std::wstring& path) {
 UGFxValue* ScaleformHud::object(UBioSFHandler_HUD& handler, const wchar_t* path) {
     const FString objectPath(path);
     UBioSFHandler_HUD_execGetVariableObject_Parms rootParams;
-    borrow(rootParams.Path, objectPath);
+    borrowProcessEventArgument(rootParams.Path, objectPath);
     rootParams.Type = valueClass;
     handler.ProcessEvent(getObject, &rootParams);
     auto* value = rootParams.ReturnValue;
@@ -136,17 +138,18 @@ bool ScaleformHud::create(UBioSFHandler_HUD& handler, UBioSFPanel& panel, std::s
     if (!target) return false;
     const FString functionName(L"duplicateMovieClip");
     for (; created < needed; ++created) {
-        const auto& row = paths()[created];
+        const auto& row = normandyAlertClipPaths()[created];
         auto args = detail::duplicateLabelArguments(row.name, created);
         UGFxValue_execInvoke_Parms params;
-        borrow(params.member, functionName);
-        borrow(params.Args, args);
+        borrowProcessEventArgument(params.member, functionName);
+        borrowProcessEventArgument(params.Args, args);
         target->ProcessEvent(invoke, &params);
         // Adopt and release a string result if the engine returned one.
         FString returned(std::move(params.ReturnValue.S));
 
         number(panel, row.alpha, 0.0f);
-        // Keep only the authored target-name field in the duplicate.
+        // Reuse the native interaction label's font and styling. Hide the
+        // targeting, health and shield graphics inherited from targetMC.
         boolean(panel, row.clip + L".onEnterFrame", false);
         for (const auto* child : {L"targetMCBG", L"healthFlash", L"shieldFlash", L"actionMC"})
             boolean(panel, row.clip + L"." + child + L"._visible", false);
@@ -162,6 +165,8 @@ bool ScaleformHud::create(UBioSFHandler_HUD& handler, UBioSFPanel& panel, std::s
         string(panel, row.field + L".autoSize", L"left");
         number(panel, row.field + L"._x", 0.0f);
         number(panel, row.field + L"._y", 0.0f);
+        // A missing or unusable movie font can return similar widths for both
+        // samples. Let the Canvas fallback draw the alert in that case.
         text(panel, row.field, L"iiiiii");
         const float narrowWidth = measure(panel, row.width);
         text(panel, row.field, L"WWWWWW");
@@ -194,7 +199,7 @@ ScaleformHud::DrawResult ScaleformHud::draw(APlayerController& player, const Toa
     const auto hide = [&](std::size_t start) {
         for (std::size_t i = start; i < created; ++i) {
             if (rows[i].alpha == 0.0f) continue;
-            number(*panel, paths()[i].alpha, 0.0f);
+            number(*panel, normandyAlertClipPaths()[i].alpha, 0.0f);
             rows[i].alpha = 0.0f;
         }
     };
@@ -211,7 +216,7 @@ ScaleformHud::DrawResult ScaleformHud::draw(APlayerController& player, const Toa
 
     for (std::size_t i = 0; i < count; ++i) {
         const auto& toast = stack.entries()[i];
-        const auto& path = paths()[i];
+        const auto& path = normandyAlertClipPaths()[i];
         auto& row = rows[i];
         if (row.serial != toast.serial || row.colored != colorNames) {
             // A fresh plain write restores inherited formatting before applying
